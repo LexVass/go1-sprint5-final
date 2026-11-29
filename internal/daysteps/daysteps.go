@@ -6,18 +6,16 @@ import (
 	"strings"
 	"time"
 
-	"go1fl-sprint5-final/internal/personaldata"
-	"go1fl-sprint5-final/internal/spentenergy"
+	"github.com/Yandex-Practicum/tracker/internal/personaldata"
+	"github.com/Yandex-Practicum/tracker/internal/spentenergy"
 )
 
-// DaySteps содержит данные о дневной активности (прогулке).
 type DaySteps struct {
 	Steps    int
 	Duration time.Duration
 	personaldata.Personal
 }
 
-// Parse разбирает строку с данными о прогулке формата "678,0h50m".
 func (ds *DaySteps) Parse(datastring string) (err error) {
 	parts := strings.Split(datastring, ",")
 	if len(parts) != 2 {
@@ -28,18 +26,23 @@ func (ds *DaySteps) Parse(datastring string) (err error) {
 	if err != nil {
 		return fmt.Errorf("ошибка парсинга количества шагов: %w", err)
 	}
+	if steps <= 0 {
+		return fmt.Errorf("количество шагов должно быть больше нуля")
+	}
 	ds.Steps = steps
 
 	duration, err := time.ParseDuration(parts[1])
 	if err != nil {
 		return fmt.Errorf("ошибка парсинга длительности: %w", err)
 	}
+	if duration <= 0 {
+		return fmt.Errorf("продолжительность должна быть больше нуля")
+	}
 	ds.Duration = duration
 
 	return nil
 }
 
-// ActionInfo формирует строку с информацией о прогулке.
 func (ds DaySteps) ActionInfo() (string, error) {
 	distance := spentenergy.Distance(ds.Steps, ds.Height)
 
