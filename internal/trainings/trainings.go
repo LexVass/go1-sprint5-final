@@ -6,11 +6,10 @@ import (
 	"strings"
 	"time"
 
-	"go1fl-sprint5-final/internal/personaldata"
-	"go1fl-sprint5-final/internal/spentenergy"
+	"github.com/Yandex-Practicum/tracker/internal/personaldata"
+	"github.com/Yandex-Practicum/tracker/internal/spentenergy"
 )
 
-// Training содержит данные о тренировке.
 type Training struct {
 	Steps        int
 	TrainingType string
@@ -18,7 +17,6 @@ type Training struct {
 	personaldata.Personal
 }
 
-// Parse разбирает строку с данными о тренировке.
 func (t *Training) Parse(datastring string) (err error) {
 	parts := strings.Split(datastring, ",")
 	if len(parts) != 3 {
@@ -29,6 +27,9 @@ func (t *Training) Parse(datastring string) (err error) {
 	if err != nil {
 		return fmt.Errorf("ошибка парсинга количества шагов: %w", err)
 	}
+	if steps <= 0 {
+		return fmt.Errorf("количество шагов должно быть больше нуля")
+	}
 	t.Steps = steps
 
 	t.TrainingType = parts[1]
@@ -37,12 +38,14 @@ func (t *Training) Parse(datastring string) (err error) {
 	if err != nil {
 		return fmt.Errorf("ошибка парсинга длительности: %w", err)
 	}
+	if duration <= 0 {
+		return fmt.Errorf("продолжительность должна быть больше нуля")
+	}
 	t.Duration = duration
 
 	return nil
 }
 
-// ActionInfo формирует строку с информацией о тренировке.
 func (t Training) ActionInfo() (string, error) {
 	distance := spentenergy.Distance(t.Steps, t.Height)
 	meanSpeed := spentenergy.MeanSpeed(t.Steps, t.Height, t.Duration)
@@ -50,12 +53,11 @@ func (t Training) ActionInfo() (string, error) {
 	var calories float64
 	var err error
 
-	switch t.TrainingType {
-	case "Бег":
+	if t.TrainingType == "Бег" {
 		calories, err = spentenergy.RunningSpentCalories(t.Steps, t.Weight, t.Height, t.Duration)
-	case "Ходьба":
+	} else if t.TrainingType == "Ходьба" {
 		calories, err = spentenergy.WalkingSpentCalories(t.Steps, t.Weight, t.Height, t.Duration)
-	default:
+	} else {
 		return "", fmt.Errorf("неизвестный тип тренировки")
 	}
 
