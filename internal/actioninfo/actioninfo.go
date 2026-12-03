@@ -18,11 +18,12 @@ func Info(dataset []string, dp DataParser) {
 		if err != nil {
 			log.Println(err)
 			continue
-		}	
+		}
 		info, err1 := dp.ActionInfo()
 		if err1 != nil {
 			log.Println(err1)
+			continue
 		}
 		fmt.Println(info)
-}
+	}
 }
