@@ -12,6 +12,6 @@ type Personal struct {
 
 func (p Personal) Print() {
 	fmt.Println("Имя:", p.Name)
-	fmt.Println("Вес:", p.Weight)
-	fmt.Println("Рост:", p.Height)
+	fmt.Printf("Вес: %.2f\n", p.Weight)
+	fmt.Printf("Рост: %.2f\n", p.Height)
 }
